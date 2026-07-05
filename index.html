@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rent Receipt Generator for HRA Exemption — Free Download</title>
+<meta name="description" content="Generate a signed rent receipt for HRA tax exemption in seconds. Step-by-step, instant PDF, free forever, no login.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root{
+    --paper: #EEF1EA;
+    --panel: #FFFFFF;
+    --ink: #1C2B3A;
+    --ink-soft: #5B6B7A;
+    --ink-faint: #8B98A3;
+    --stamp: #A13D2B;
+    --stamp-dark: #7E2E20;
+    --stamp-soft: rgba(161,61,43,0.08);
+    --gold: #C68A2E;
+    --gold-deep: #9C6B1F;
+    --line: #D8DED2;
+    --line-soft: #E6EAE0;
+    --white: #FFFFFF;
+    --shadow-sm: 0 1px 2px rgba(28,43,58,0.06);
+    --shadow-md: 0 4px 16px rgba(28,43,58,0.08);
+    --shadow-lg: 0 16px 44px rgba(28,43,58,0.16);
+  }
+  *{box-sizing:border-box;}
+  html{ scroll-behavior:smooth; }
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter', sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ===== NAV ===== */
+  nav{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    max-width:1180px;
+    margin:0 auto;
+    padding:20px 24px;
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-family:'Zilla Slab', serif;
+    font-weight:700;
+    font-size:19px;
+    color:var(--ink);
+  }
+  .brand-mark{
+    width:30px; height:30px;
+    border-radius:8px;
+    background:var(--ink);
+    color:var(--paper);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:14px;
+    font-weight:600;
+  }
+  .nav-badge{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    color:var(--ink-soft);
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  .nav-badge .dot{ width:7px; height:7px; border-radius:50%; background:#3E9B5C; display:inline-block; }
+  @media (max-width:560px){ .nav-badge span.txt{ display:none; } }
+
+  /* ===== HERO (illustrated band) ===== */
+  .hero{
+    background: linear-gradient(155deg, #D9A03D 0%, var(--gold) 35%, var(--stamp) 120%);
+    position:relative;
+    overflow:hidden;
+    padding: 8px 24px 130px;
+  }
+  .hero::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background-image: radial-gradient(circle at 1px 1px, rgba(255,255,255,0.18) 1.4px, transparent 0);
+    background-size: 26px 26px;
+    opacity:0.5;
+  }
+  .hero::after{
+    content:"";
+    position:absolute;
+    top:-40%; left:50%;
+    width:520px; height:520px;
+    transform:translateX(-50%);
+    background: radial-gradient(circle, rgba(255,255,255,0.28) 0%, transparent 68%);
+    pointer-events:none;
+  }
+  .float-coin{
+    position:absolute;
+    font-family:'IBM Plex Mono', monospace;
+    font-weight:700;
+    color:rgba(255,255,255,0.4);
+    pointer-events:none;
+    animation: floatY 5s ease-in-out infinite;
+  }
+  .float-coin.c1{ top:22%; left:9%; font-size:22px; animation-delay:0s; }
+  .float-coin.c2{ top:64%; left:6%; font-size:16px; animation-delay:1.2s; }
+  .float-coin.c3{ top:16%; right:8%; font-size:18px; animation-delay:0.6s; }
+  .float-coin.c4{ top:60%; right:10%; font-size:26px; animation-delay:1.8s; }
+  @keyframes floatY{
+    0%, 100%{ transform:translateY(0); }
+    50%{ transform:translateY(-14px); }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .float-coin{ animation:none; }
+  }
+  .hero-inner{
+    max-width:640px;
+    margin:0 auto;
+    position:relative;
+    text-align:center;
+    padding-top:28px;
+  }
+  .hero-eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:rgba(255,255,255,0.92);
+    background:rgba(255,255,255,0.16);
+    border:1px solid rgba(255,255,255,0.28);
+    display:inline-block;
+    padding:5px 14px;
+    border-radius:100px;
+    margin-bottom:20px;
+  }
+  .hero h1{
+    font-family:'Zilla Slab', serif;
+    font-weight:700;
+    font-size: clamp(30px, 6vw, 46px);
+    color:#fff;
+    margin:0 0 14px;
+    line-height:1.1;
+    letter-spacing:-0.01em;
+  }
+  .hero p{
+    font-size:16.5px;
+    color:rgba(255,255,255,0.92);
+    max-width:440px;
+    margin:0 auto 30px;
+    line-height:1.55;
+  }
+
+  /* illustration */
+  .illo{ display:flex; justify-content:center; margin-bottom:6px; animation: illoIn 0.7s cubic-bezier(.2,.8,.2,1); }
+  .illo svg{ width:260px; max-width:70%; height:auto; filter: drop-shadow(0 16px 24px rgba(0,0,0,0.18)); }
+  @keyframes illoIn{
+    from{ opacity:0; transform:translateY(14px) scale(0.96); }
+    to{ opacity:1; transform:translateY(0) scale(1); }
+  }
+
+  .quick-actions{
+    display:flex;
+    justify-content:center;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-top:8px;
+  }
+  .qa-btn{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    background:rgba(255,255,255,0.14);
+    border:1px solid rgba(255,255,255,0.3);
+    color:#fff;
+    font-size:13.5px;
+    font-weight:600;
+    padding:10px 16px;
+    border-radius:100px;
+    text-decoration:none;
+    transition: background 0.15s ease;
+  }
+  .qa-btn:hover{ background:rgba(255,255,255,0.24); }
+
+  /* ===== WIZARD CARD (overlaps hero like a bottom sheet) ===== */
+  .wizard-wrap{
+    max-width:640px;
+    margin: -92px auto 0;
+    padding: 0 20px;
+    position:relative;
+  }
+  .wizard{
+    background:var(--panel);
+    border-radius:20px;
+    box-shadow: 0 20px 50px rgba(28,43,58,0.2), 0 2px 8px rgba(28,43,58,0.06);
+    padding: 6px 26px 28px;
+    overflow:hidden;
+    animation: cardIn 0.5s cubic-bezier(.2,.8,.2,1) 0.1s backwards;
+  }
+  @keyframes cardIn{
+    from{ opacity:0; transform:translateY(24px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+  .wizard-handle{
+    width:40px; height:4px;
+    background:var(--line);
+    border-radius:100px;
+    margin: 12px auto 18px;
+  }
+  .progress-track{
+    height:5px;
+    background:var(--line-soft);
+    border-radius:100px;
+    overflow:hidden;
+    margin-bottom:10px;
+  }
+  .progress-bar{
+    height:100%;
+    background: linear-gradient(90deg, var(--stamp), var(--gold));
+    border-radius:100px;
+    width:33%;
+    transition: width 0.35s cubic-bezier(.4,0,.2,1);
+  }
+  .progress-dots{
+    display:flex;
+    justify-content:center;
+    gap:8px;
+    margin-bottom:22px;
+  }
+  .p-dot{
+    display:flex; align-items:center; gap:6px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--ink-faint);
+  }
+  .p-dot .circle{
+    width:20px; height:20px;
+    border-radius:50%;
+    border:1.5px solid var(--line);
+    display:flex; align-items:center; justify-content:center;
+    font-size:10px;
+    color:var(--ink-faint);
+    transition: all 0.25s ease;
+  }
+  .p-dot.done .circle{ background:var(--stamp); border-color:var(--stamp); color:#fff; }
+  .p-dot.current .circle{ border-color:var(--stamp); color:var(--stamp-dark); font-weight:600; }
+  .p-dot.current{ color:var(--ink); font-weight:600; }
+  .step-head{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    margin-bottom:22px;
+  }
+  .step-icon{
+    width:44px; height:44px;
+    border-radius:12px;
+    background:var(--stamp-soft);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-shrink:0;
+  }
+  .step-meta .step-count{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    color:var(--ink-faint);
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+  }
+  .step-meta .step-title{
+    font-family:'Zilla Slab', serif;
+    font-weight:600;
+    font-size:19px;
+    margin-top:2px;
+  }
+
+  .step-panel{ display:none; }
+  .step-panel.active{ display:block; animation: fadeSlide 0.25s ease; }
+  @keyframes fadeSlide{ from{ opacity:0; transform:translateX(8px);} to{opacity:1; transform:translateX(0);} }
+
+  .field{ margin-bottom:18px; }
+  .field label{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    font-size:13px;
+    font-weight:600;
+    color:var(--ink);
+    margin-bottom:8px;
+  }
+  .field label .opt{ font-weight:400; color:var(--ink-faint); font-size:12px; }
+  input, select{
+    width:100%;
+    font-family:'Inter', sans-serif;
+    font-size:15.5px;
+    padding:13px 14px;
+    border:1.5px solid var(--line);
+    border-radius:11px;
+    background:var(--paper);
+    color:var(--ink);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+  }
+  input::placeholder{ color:var(--ink-faint); }
+  input:focus, select:focus{
+    outline:none;
+    border-color:var(--stamp);
+    background:var(--white);
+    box-shadow: 0 0 0 4px var(--stamp-soft);
+  }
+  select{ cursor:pointer; appearance:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%235B6B7A' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;
+    background-position:right 14px center;
+    padding-right:36px;
+  }
+  .two-col{ display:flex; gap:12px; }
+  .two-col .field{ flex:1; }
+  .helper{ font-size:12.5px; color:var(--ink-faint); margin-top:7px; line-height:1.5; }
+
+  .btn-row{ display:flex; gap:10px; margin-top:6px; }
+  button{ font-family:'Inter', sans-serif; cursor:pointer; border:none; }
+  .btn-primary{
+    flex:1;
+    background: linear-gradient(135deg, var(--ink) 0%, #0F1C29 100%);
+    color:#fff;
+    font-weight:600;
+    font-size:15px;
+    padding:16px;
+    border-radius:12px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    transition: transform 0.12s ease, box-shadow 0.15s ease;
+    box-shadow: 0 2px 8px rgba(28,43,58,0.18);
+  }
+  .btn-primary:hover{ transform:translateY(-2px); box-shadow: 0 8px 20px rgba(28,43,58,0.26); }
+  .btn-primary:focus-visible{ outline:3px solid var(--gold); outline-offset:2px; }
+  .btn-primary.done{ background:#2E7D46; }
+  .btn-back{
+    background:var(--paper);
+    color:var(--ink-soft);
+    font-weight:600;
+    font-size:15px;
+    padding:16px 20px;
+    border-radius:12px;
+    border:1.5px solid var(--line);
+  }
+  .btn-back:hover{ background:var(--line-soft); }
+
+  /* mini receipt preview inside step 3 */
+  .mini-receipt{
+    background:var(--paper);
+    border-radius:14px;
+    padding:22px 20px;
+    margin-bottom:22px;
+    position:relative;
+  }
+  .mini-receipt-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    border-bottom:2px solid var(--ink);
+    padding-bottom:10px;
+    margin-bottom:14px;
+  }
+  .mini-receipt-title{ font-family:'Zilla Slab', serif; font-weight:700; font-size:17px; }
+  .mini-receipt-no{ font-family:'IBM Plex Mono', monospace; font-size:10.5px; color:var(--ink-faint); text-align:right;}
+  .mr-line{ display:flex; justify-content:space-between; gap:10px; padding:6px 0; font-size:13.5px; border-bottom:1px solid var(--line-soft); }
+  .mr-line:last-of-type{ border-bottom:none; }
+  .mr-line .k{ color:var(--ink-soft); }
+  .mr-line .v{ font-weight:600; text-align:right; }
+  .mr-amount{
+    margin-top:12px; padding:12px 14px; background:var(--white); border-radius:10px;
+    display:flex; justify-content:space-between; align-items:center;
+  }
+  .mr-amount .k{ font-family:'Zilla Slab', serif; font-size:14px; color:var(--ink-soft); }
+  .mr-amount .v{ font-family:'IBM Plex Mono', monospace; font-size:20px; font-weight:600; color:var(--stamp-dark); }
+  .placeholder{ color:var(--ink-faint); font-style:italic; font-weight:400; }
+
+  .stamp-note{
+    display:flex; gap:10px;
+    background:var(--stamp-soft);
+    border:1px solid rgba(161,61,43,0.16);
+    border-radius:10px;
+    padding:13px 14px;
+    margin-bottom:18px;
+    font-size:12.5px;
+    color:var(--stamp-dark);
+    line-height:1.5;
+  }
+  .stamp-note svg{ flex-shrink:0; margin-top:1px; }
+
+  /* ===== HOW IT WORKS ===== */
+  .section{ max-width:780px; margin:0 auto; padding: 60px 24px 10px; }
+  .section-title{
+    font-family:'Zilla Slab', serif;
+    font-weight:600;
+    font-size:27px;
+    text-align:center;
+    margin-bottom:8px;
+  }
+  .section-sub{ text-align:center; color:var(--ink-soft); font-size:15px; margin-bottom:40px; }
+  .steps-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+  @media (max-width:700px){ .steps-grid{ grid-template-columns:1fr; } }
+  .step-card{
+    background:var(--panel);
+    border:1px solid var(--line-soft);
+    border-radius:14px;
+    padding:24px 20px;
+    box-shadow:var(--shadow-sm);
+  }
+  .step-card .num{
+    width:32px; height:32px;
+    border-radius:9px;
+    background:var(--stamp-soft);
+    color:var(--stamp-dark);
+    font-family:'IBM Plex Mono', monospace;
+    font-weight:600;
+    font-size:14px;
+    display:flex; align-items:center; justify-content:center;
+    margin-bottom:14px;
+  }
+  .step-card h3{ font-family:'Zilla Slab', serif; font-size:17px; margin:0 0 8px; }
+  .step-card p{ font-size:14px; color:var(--ink-soft); line-height:1.6; margin:0; }
+
+  /* key points */
+  .key-points{ background:var(--white); border:1px solid var(--line-soft); border-radius:16px; padding:28px 26px; margin-top:20px; }
+  .key-points ul{ margin:0; padding-left:20px; }
+  .key-points li{ font-size:15px; color:var(--ink-soft); line-height:1.7; margin-bottom:10px; }
+  .key-points li strong{ color:var(--ink); }
+
+  /* content / faq */
+  .content{ max-width:740px; margin: 20px auto 100px; padding: 0 24px; }
+  .content h2{ font-family:'Zilla Slab', serif; font-weight:600; font-size:24px; margin-top:44px; margin-bottom:14px; }
+  .content p, .content li{ font-size:15.5px; line-height:1.75; color:var(--ink-soft); }
+  .content strong{ color:var(--ink); font-weight:600; }
+  .faq-item{ border-top:1px solid var(--line); padding:20px 0; }
+  .faq-item:last-child{ border-bottom:1px solid var(--line); }
+  .faq-q{ font-family:'Zilla Slab', serif; font-weight:600; font-size:16.5px; margin:0 0 8px; color:var(--ink); }
+
+  footer{ text-align:center; padding: 34px 24px 60px; font-family:'IBM Plex Mono', monospace; font-size:12px; color:var(--ink-faint); border-top:1px solid var(--line-soft); }
+
+  @media (max-width:480px){
+    .wizard-wrap{ margin-top:-70px; }
+    .wizard{ padding:6px 18px 22px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="brand"><div class="brand-mark">₹</div>RentReceipt</div>
+  <div class="nav-badge"><span class="dot"></span><span class="txt">Runs entirely in your browser</span></div>
+</nav>
+
+<div class="hero">
+  <div class="float-coin c1">₹</div>
+  <div class="float-coin c2">₹</div>
+  <div class="float-coin c3">₹</div>
+  <div class="float-coin c4">₹</div>
+  <div class="hero-inner">
+    <div class="hero-eyebrow">HRA · Section 10(13A) Compliant</div>
+    <div class="illo">
+      <svg viewBox="0 0 220 170" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="6" y="90" width="70" height="60" rx="3" fill="#F4E4C8"/>
+        <polygon points="0,92 41,58 82,92" fill="#7E2E20"/>
+        <rect x="30" y="112" width="18" height="38" fill="#9C6B1F"/>
+        <rect x="14" y="100" width="12" height="12" fill="#fff" opacity="0.85"/>
+        <rect x="58" y="100" width="12" height="12" fill="#fff" opacity="0.85"/>
+
+        <rect x="66" y="70" width="86" height="80" rx="3" fill="#FBEFD8"/>
+        <polygon points="60,72 109,30 158,72" fill="#A13D2B"/>
+        <rect x="98" y="118" width="22" height="32" fill="#7E2E20"/>
+        <rect x="78" y="90" width="14" height="14" fill="#fff" opacity="0.9"/>
+        <rect x="126" y="90" width="14" height="14" fill="#fff" opacity="0.9"/>
+        <rect x="78" y="112" width="14" height="14" fill="#fff" opacity="0.9"/>
+        <rect x="126" y="112" width="14" height="14" fill="#fff" opacity="0.9"/>
+
+        <g transform="translate(150,58) rotate(8)">
+          <rect x="0" y="0" width="52" height="72" rx="2" fill="#FEFCF6" stroke="#7E2E20" stroke-width="1.5"/>
+          <line x1="8" y1="16" x2="44" y2="16" stroke="#C68A2E" stroke-width="3"/>
+          <line x1="8" y1="28" x2="44" y2="28" stroke="#DCE3D5" stroke-width="2.5"/>
+          <line x1="8" y1="38" x2="44" y2="38" stroke="#DCE3D5" stroke-width="2.5"/>
+          <line x1="8" y1="48" x2="34" y2="48" stroke="#DCE3D5" stroke-width="2.5"/>
+          <circle cx="38" cy="60" r="9" fill="none" stroke="#A13D2B" stroke-width="2"/>
+          <text x="38" y="64" font-size="9" fill="#A13D2B" text-anchor="middle" font-family="monospace" font-weight="700">₹</text>
+        </g>
+      </svg>
+    </div>
+    <h1>Generate Your Rent Receipt</h1>
+    <p>Hassle-free rent receipts for HRA tax exemption — three quick steps, instant PDF, nothing to sign up for.</p>
+    <div class="quick-actions">
+      <a class="qa-btn" href="#how-it-works">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M2 4h5M2 8h9M2 12h5" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><circle cx="13" cy="8" r="2" stroke="#fff" stroke-width="1.5"/></svg>
+        How it works
+      </a>
+      <a class="qa-btn" href="#faqs">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.5" stroke="#fff" stroke-width="1.4"/><path d="M6 6.2c0-1.1.9-1.9 2-1.9s2 .7 2 1.7c0 1.3-2 1.4-2 3" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/><circle cx="8" cy="11.3" r="0.6" fill="#fff"/></svg>
+        FAQs
+      </a>
+    </div>
+  </div>
+</div>
+
+<div class="wizard-wrap">
+  <div class="wizard">
+    <div class="wizard-handle"></div>
+    <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+    <div class="progress-dots" id="progressDots">
+      <div class="p-dot current" id="dot-1"><span class="circle">1</span>Who</div>
+      <div class="p-dot" id="dot-2"><span class="circle">2</span>Property</div>
+      <div class="p-dot" id="dot-3"><span class="circle">3</span>Payment</div>
+    </div>
+
+    <!-- STEP 1 -->
+    <div class="step-panel active" id="step-1">
+      <div class="step-head">
+        <div class="step-icon">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="7" r="3.2" stroke="#7E2E20" stroke-width="1.5"/><path d="M4 17c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5" stroke="#7E2E20" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </div>
+        <div class="step-meta">
+          <div class="step-count">Step 1 of 3</div>
+          <div class="step-title">Who's involved</div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="tenant">Tenant name <span class="opt">(you)</span></label>
+        <input type="text" id="tenant" placeholder="e.g. Rohan Sharma" oninput="render()">
+      </div>
+      <div class="field">
+        <label for="landlord">Landlord name</label>
+        <input type="text" id="landlord" placeholder="e.g. Suresh Kumar" oninput="render()">
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-primary" onclick="goStep(2)">
+          Next, add property details
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M6 3l5 5-5 5" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- STEP 2 -->
+    <div class="step-panel" id="step-2">
+      <div class="step-head">
+        <div class="step-icon">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M3 9l7-6 7 6" stroke="#7E2E20" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 8v8h10V8" stroke="#7E2E20" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="step-meta">
+          <div class="step-count">Step 2 of 3</div>
+          <div class="step-title">Property & rent</div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="address">Rented property address</label>
+        <input type="text" id="address" placeholder="Flat 4B, Green Residency, Pune" oninput="render()">
+      </div>
+      <div class="two-col">
+        <div class="field">
+          <label for="month">Rent month</label>
+          <input type="month" id="month" oninput="render()">
+        </div>
+        <div class="field">
+          <label for="amount">Monthly rent (₹)</label>
+          <input type="number" id="amount" placeholder="15000" oninput="render()">
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-back" onclick="goStep(1)">Back</button>
+        <button class="btn-primary" onclick="goStep(3)">
+          Next, add payment details
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M6 3l5 5-5 5" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- STEP 3 -->
+    <div class="step-panel" id="step-3">
+      <div class="step-head">
+        <div class="step-icon">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="3" y="5" width="14" height="10" rx="1.5" stroke="#7E2E20" stroke-width="1.5"/><path d="M3 8h14" stroke="#7E2E20" stroke-width="1.5"/></svg>
+        </div>
+        <div class="step-meta">
+          <div class="step-count">Step 3 of 3</div>
+          <div class="step-title">Payment & preview</div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="field">
+          <label for="paydate">Date of payment</label>
+          <input type="date" id="paydate" oninput="render()">
+        </div>
+        <div class="field">
+          <label for="mode">Mode of payment</label>
+          <select id="mode" oninput="render()">
+            <option value="Cash">Cash</option>
+            <option value="Bank Transfer / UPI" selected>Bank Transfer / UPI</option>
+            <option value="Cheque">Cheque</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="pan">Landlord PAN <span class="opt">— needed only if annual rent > ₹1,00,000</span></label>
+        <input type="text" id="pan" placeholder="ABCDE1234F" oninput="render()">
+      </div>
+
+      <div class="mini-receipt" id="receipt">
+        <div class="mini-receipt-top">
+          <div class="mini-receipt-title">Rent Receipt</div>
+          <div class="mini-receipt-no">No.<br><span id="out-recno">—</span></div>
+        </div>
+        <div class="mr-line"><div class="k">From</div><div class="v" id="out-tenant"><span class="placeholder">tenant</span></div></div>
+        <div class="mr-line"><div class="k">To</div><div class="v" id="out-landlord"><span class="placeholder">landlord</span></div></div>
+        <div class="mr-line"><div class="k">Address</div><div class="v" id="out-address"><span class="placeholder">address</span></div></div>
+        <div class="mr-line"><div class="k">Month</div><div class="v" id="out-month-h">—</div></div>
+        <div class="mr-line"><div class="k">Mode</div><div class="v" id="out-mode">Bank Transfer / UPI</div></div>
+        <div class="mr-amount"><div class="k">Rent amount</div><div class="v">₹<span id="out-amount">0</span></div></div>
+      </div>
+
+      <div class="stamp-note">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.5" stroke="#7E2E20" stroke-width="1.3"/><path d="M8 5v3.5M8 11h.01" stroke="#7E2E20" stroke-width="1.3" stroke-linecap="round"/></svg>
+        A ₹1 revenue stamp is legally required if a single cash payment exceeds ₹5,000 — stick it on the printed copy before your landlord signs.
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-back" onclick="goStep(2)">Back</button>
+        <button class="btn-primary" id="dlBtn" onclick="downloadPDF()">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 1.5v9M4.5 7l3.5 3.5L11.5 7M2 12.5h12" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Download PDF
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section class="section" id="how-it-works">
+  <div class="section-title">How it works</div>
+  <div class="section-sub">No account, no waiting — three steps and you're done.</div>
+  <div class="steps-grid">
+    <div class="step-card">
+      <div class="num">01</div>
+      <h3>Fill the details</h3>
+      <p>Tenant, landlord, address, rent, and payment info — split across three quick steps so it never feels like a form.</p>
+    </div>
+    <div class="step-card">
+      <div class="num">02</div>
+      <h3>Preview instantly</h3>
+      <p>Watch the receipt build itself as you type, so you can catch mistakes before you print anything.</p>
+    </div>
+    <div class="step-card">
+      <div class="num">03</div>
+      <h3>Download & sign</h3>
+      <p>Get a ready-to-print PDF. Have your landlord sign it, add a revenue stamp if needed, and submit to HR.</p>
+    </div>
+  </div>
+
+  <div class="key-points">
+    <div class="section-title" style="font-size:20px; margin-bottom:16px; text-align:left;">Key points to remember</div>
+    <ul>
+      <li><strong>PAN is mandatory</strong> if your annual rent exceeds ₹1,00,000 (roughly ₹8,333/month) — without it, your HRA claim can be rejected during scrutiny.</li>
+      <li><strong>Revenue stamp</strong> applies only when a single cash payment exceeds ₹5,000 — not needed for UPI/bank transfer in most cases.</li>
+      <li><strong>One receipt per month</strong> is the norm most employers expect during the proof-submission window (Dec–March).</li>
+      <li><strong>Signature is what makes it valid</strong> — the PDF alone isn't proof until your landlord signs the printed copy.</li>
+    </ul>
+  </div>
+</section>
+
+<div class="content">
+  <h2>Why you need this for HRA</h2>
+  <p>If you're a salaried employee claiming <strong>House Rent Allowance exemption under Section 10(13A)</strong> of the Income Tax Act, your employer or the tax department can ask for rent receipts as proof of the rent you actually paid.</p>
+
+  <h2 id="faqs">Frequently asked questions</h2>
+  <div class="faq-item">
+    <p class="faq-q">Do I need a separate receipt for every month?</p>
+    <p>Most employers want one per month for the financial year, but some accept a single consolidated receipt covering multiple months — check with your HR/payroll team first.</p>
+  </div>
+  <div class="faq-item">
+    <p class="faq-q">Is a rent receipt valid without the landlord's PAN?</p>
+    <p>Yes, if your annual rent is under ₹1,00,000. Above that, tax rules require the landlord's PAN on record, or a declaration if the landlord doesn't have one.</p>
+  </div>
+  <div class="faq-item">
+    <p class="faq-q">Can I claim HRA if I live with my parents and pay them rent?</p>
+    <p>Yes — this is legal, provided the rent is genuinely paid (ideally via bank transfer) and your parents declare it as rental income in their own ITR.</p>
+  </div>
+  <div class="faq-item">
+    <p class="faq-q">Does this tool store or send my data anywhere?</p>
+    <p>No — everything happens in your browser. Nothing you type is uploaded, saved, or shared.</p>
+  </div>
+</div>
+
+<footer>Made for salaried India — no signup, no data collection.</footer>
+
+<script>
+let currentStep = 1;
+function goStep(n){
+  document.getElementById('step-'+currentStep).classList.remove('active');
+  currentStep = n;
+  document.getElementById('step-'+currentStep).classList.add('active');
+  document.getElementById('progressBar').style.width = (currentStep/3*100) + '%';
+  for(let i=1;i<=3;i++){
+    const dot = document.getElementById('dot-'+i);
+    dot.classList.remove('done','current');
+    const circle = dot.querySelector('.circle');
+    if(i < currentStep){ dot.classList.add('done'); circle.textContent = '✓'; }
+    else if(i === currentStep){ dot.classList.add('current'); circle.textContent = i; }
+    else{ circle.textContent = i; }
+  }
+  document.querySelector('.wizard').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+function fmtDate(d){
+  if(!d) return "—";
+  const dt = new Date(d);
+  return dt.toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' });
+}
+function fmtMonth(m){
+  if(!m) return "—";
+  const [y, mo] = m.split('-');
+  const dt = new Date(y, mo-1, 1);
+  return dt.toLocaleDateString('en-IN', { month:'long', year:'numeric' });
+}
+function fmtAmount(a){ if(!a) return "0"; return Number(a).toLocaleString('en-IN'); }
+function recNo(){ const m = document.getElementById('month').value; return m ? m.replace('-','') : "—"; }
+
+function render(){
+  const tenant = document.getElementById('tenant').value;
+  const landlord = document.getElementById('landlord').value;
+  const address = document.getElementById('address').value;
+  const month = document.getElementById('month').value;
+  const amount = document.getElementById('amount').value;
+  const mode = document.getElementById('mode').value;
+
+  document.getElementById('out-tenant').innerHTML = tenant || '<span class="placeholder">tenant</span>';
+  document.getElementById('out-landlord').innerHTML = landlord || '<span class="placeholder">landlord</span>';
+  document.getElementById('out-address').innerHTML = address || '<span class="placeholder">address</span>';
+  document.getElementById('out-mode').textContent = mode;
+  document.getElementById('out-amount').textContent = fmtAmount(amount);
+  document.getElementById('out-month-h').textContent = month ? fmtMonth(month) : "—";
+  document.getElementById('out-recno').textContent = recNo();
+}
+
+function todayFmt(){
+  return new Date().toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' });
+}
+
+function downloadPDF(){
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit:"pt", format:"a4" });
+
+  const tenant = document.getElementById('tenant').value || "___________";
+  const landlord = document.getElementById('landlord').value || "___________";
+  const address = document.getElementById('address').value || "___________";
+  const month = document.getElementById('month').value;
+  const amount = document.getElementById('amount').value || "0";
+  const paydate = document.getElementById('paydate').value;
+  const mode = document.getElementById('mode').value;
+  const pan = document.getElementById('pan').value || "—";
+
+  const pageW = doc.internal.pageSize.getWidth();
+  const pageH = doc.internal.pageSize.getHeight();
+  const M = 42; // outer margin
+  const ink = [20,30,40];
+  const inkSoft = [70,80,90];
+  const rule = [140,150,158];
+
+  // ---- watermark ----
+  doc.saveGraphicsState();
+  doc.setGState(new doc.GState({ opacity: 0.05 }));
+  doc.setFont("times","bold"); doc.setFontSize(90);
+  doc.setTextColor(0,0,0);
+  doc.text("RENT RECEIPT", pageW/2, pageH/2, { align:"center", angle:35 });
+  doc.restoreGraphicsState();
+
+  // ---- outer double border (official document look) ----
+  doc.setDrawColor(...ink); doc.setLineWidth(1.4);
+  doc.rect(M, M, pageW-2*M, pageH-2*M);
+  doc.setLineWidth(0.6);
+  doc.rect(M+6, M+6, pageW-2*(M+6), pageH-2*(M+6));
+
+  let y = M + 40;
+  const innerL = M + 26, innerR = pageW - M - 26;
+
+  // ---- header block ----
+  doc.setFont("times","bold"); doc.setFontSize(22);
+  doc.setTextColor(...ink);
+  doc.text("RENT RECEIPT", pageW/2, y, { align:"center" });
+  y += 10;
+  doc.setDrawColor(...ink); doc.setLineWidth(1.1);
+  doc.line(pageW/2-70, y, pageW/2+70, y);
+  y += 20;
+
+  doc.setFont("helvetica","normal"); doc.setFontSize(9.5);
+  doc.setTextColor(...inkSoft);
+  doc.text("(Proof of rent paid — for HRA exemption under Section 10(13A), Income Tax Act, 1961)", pageW/2, y, { align:"center" });
+  y += 28;
+
+  // receipt no. / date strip
+  doc.setFont("courier","normal"); doc.setFontSize(10);
+  doc.setTextColor(...ink);
+  doc.text("Receipt No.: RR/" + recNo(), innerL, y);
+  doc.text("Date of issue: " + todayFmt(), innerR, y, { align:"right" });
+  y += 10;
+  doc.setDrawColor(...rule); doc.setLineWidth(0.7);
+  doc.line(innerL, y, innerR, y);
+  y += 28;
+
+  // ---- particulars table ----
+  const rows = [
+    ["Received from (Tenant)", tenant],
+    ["Paid to (Landlord / Owner)", landlord],
+    ["Rented premises (Address)", address],
+    ["Rent applicable for the month of", month ? fmtMonth(month) : "—"],
+    ["Date of payment", paydate ? fmtDate(paydate) : "—"],
+    ["Mode of payment", mode],
+    ["Landlord's PAN", pan],
+  ];
+  const labelW = 190;
+  doc.setFontSize(10.5);
+  rows.forEach(([k,v])=>{
+    const lines = doc.splitTextToSize(String(v), innerR-innerL-labelW);
+    const rowH = 16 * lines.length + 10;
+
+    doc.setFont("helvetica","normal"); doc.setTextColor(...inkSoft);
+    doc.text(k, innerL+4, y+14);
+    doc.setFont("helvetica","bold"); doc.setTextColor(...ink);
+    doc.text(lines, innerL+labelW, y+14);
+
+    doc.setDrawColor(...rule); doc.setLineWidth(0.5);
+    doc.line(innerL, y+rowH, innerR, y+rowH);
+    doc.setLineWidth(0.5);
+    doc.line(innerL+labelW-8, y, innerL+labelW-8, y+rowH);
+    y += rowH;
+  });
+  // left/right border of table
+  doc.setDrawColor(...rule); doc.setLineWidth(0.5);
+  const tableTop = y - rows.reduce((a,[k,v])=> a + 16*doc.splitTextToSize(String(v), innerR-innerL-labelW).length + 10, 0);
+  doc.line(innerL, tableTop, innerL, y);
+  doc.line(innerR, tableTop, innerR, y);
+  y += 26;
+
+  // ---- amount block ----
+  doc.setFillColor(240,240,236);
+  doc.setDrawColor(...ink); doc.setLineWidth(0.8);
+  doc.rect(innerL, y, innerR-innerL, 34, "FD");
+  doc.setFont("times","bold"); doc.setFontSize(13);
+  doc.setTextColor(...ink);
+  doc.text("Total rent amount received (in figures): Rs. " + fmtAmount(amount) + "/-", innerL+10, y+21);
+  y += 34 + 22;
+
+  doc.setFont("helvetica","italic"); doc.setFontSize(9.5);
+  doc.setTextColor(...inkSoft);
+  const decl = doc.splitTextToSize("Declaration: I, the undersigned landlord, hereby acknowledge having received the above sum from the tenant named above towards rent of the premises described herein, for the month stated, in full and final settlement of rent for that period.", innerR-innerL);
+  doc.text(decl, innerL, y);
+  y += decl.length * 13 + 34;
+
+  // ---- signature + stamp row ----
+  const sigY = y;
+  doc.setDrawColor(...rule); doc.setLineWidth(0.6);
+  // revenue stamp box
+  doc.rect(innerL, sigY-14, 70, 70);
+  doc.setFont("helvetica","normal"); doc.setFontSize(7.2);
+  doc.setTextColor(...inkSoft);
+  doc.text(doc.splitTextToSize("Affix Re.1 revenue stamp here if cash payment exceeds Rs. 5,000", 66), innerL+35, sigY+4, { align:"center" });
+
+  doc.setDrawColor(...ink); doc.setLineWidth(0.7);
+  doc.line(innerR-190, sigY+56, innerR, sigY+56);
+  doc.setFont("helvetica","normal"); doc.setFontSize(9.5);
+  doc.setTextColor(...ink);
+  doc.text("Signature of Landlord / Owner", innerR-95, sigY+68, { align:"center" });
+
+  y = sigY + 90;
+
+  // ---- footer ----
+  doc.setDrawColor(...rule); doc.setLineWidth(0.5);
+  doc.line(innerL, pageH-M-46, innerR, pageH-M-46);
+  doc.setFont("helvetica","normal"); doc.setFontSize(8);
+  doc.setTextColor(...inkSoft);
+  doc.text("This receipt is generated for the tenant's own record and submission to their employer for HRA proof. It is legally valid", pageW/2, pageH-M-32, { align:"center" });
+  doc.text("only once physically signed by the landlord, with a revenue stamp affixed where applicable under the Indian Stamp Act, 1899.", pageW/2, pageH-M-20, { align:"center" });
+
+  doc.save("Rent_Receipt_" + (month || "receipt") + ".pdf");
+
+  const btn = document.getElementById('dlBtn');
+  const original = btn.innerHTML;
+  btn.classList.add('done');
+  btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 8.5l4 4 8-9" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg> Downloaded';
+  setTimeout(()=>{ btn.classList.remove('done'); btn.innerHTML = original; }, 2200);
+}
+
+render();
+</script>
+
+</body>
+</html>
